@@ -15,6 +15,14 @@
 - **Feedback-driven learning:** each observed station decision can be logged to SQLite as anonymous features. Authorized on-site staff attach independent `free`/`occupied` ground truth to specific observation IDs. A learned logistic classifier is retrained on **verified** labels and compared with the deterministic baseline on a chronological holdout. Unsafe models are not automatically promoted.
 - Integration-ready **FastAPI REST API**, OpenAPI at `/openapi.json` and `/docs`, gym-level API access control, camera freshness protection, reviewer feedback endpoint, CORS allowlist, and a Node backend adapter example.
 
+## Browser testing — gymsens Lab
+
+You can now run **gymsens Lab**, a separate **Gradio web application** designed for private Hugging Face Spaces hosting. It lets you upload permissioned short video clips, click to outline equipment interaction/belongings zones, choose between YOLO11 nano/small, run the **actual** gymsens inference code, inspect annotated video, download status CSV and compare predictions to independently labeled truth. The lab runs the original rule-based occupancy baseline (no unverified self-training). It does **not** support untrusted executable uploads, public live RTSP feeds or unsupervised accuracy claims.
+
+- **Local start:** `pip install -r requirements-lab.txt` then `python lab_app.py` — open `http://127.0.0.1:7860`.
+- **Hugging Face Spaces deploy:** Read [LAB_DEPLOY.md](LAB_DEPLOY.md) and run the **Deploy private gymsens Lab Space** GitHub Actions workflow after configuring your Hugging Face `HF_TOKEN` GitHub Actions secret. Publishing requires an eligible Hugging Face account and may require a paid plan; the workflow refuses public target Spaces.
+- **Safety:** Gradio hosts temporarily cache uploaded and annotated videos. Do not upload actual gym member footage to a third-party host without written gym authorization and appropriate privacy/retention agreements.
+
 ## Architecture
 
 ```text

@@ -1,0 +1,9 @@
+# This is for the browser-based video inference UI, NOT the API Docker service.
+# Model weights may download on first use; review Ultralytics license before commercial deployment.
+gradio>=6.5,<7
+ultralytics>=8.3,<9
+opencv-python-headless>=4.8,<5
+numpy>=1.26,<3
+imageio-ffmpeg>=0.6,<1
+scikit-learn>=1.5,<2
+joblib>=1.4,<2

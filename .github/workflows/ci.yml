@@ -11,5 +11,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements-dev.txt fastapi uvicorn
-      - run: python -m compileall -q gym_core.py gym_occupancy.py gymsens_api.py gymsens_learning.py evaluate.py
+      - run: pip install 'gradio>=6.5,<7'
+      - run: python -m compileall -q gym_core.py gym_occupancy.py gymsens_api.py gymsens_learning.py evaluate.py lab_core.py lab_app.py scripts/deploy_space.py
       - run: pytest -q
+      - run: python -c "from lab_app import demo; assert demo.get_config_file()['components']; print('Gradio lab UI OK')"
+      - run: python scripts/deploy_space.py --dry-run

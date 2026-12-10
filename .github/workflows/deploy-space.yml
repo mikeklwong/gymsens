@@ -1,0 +1,27 @@
+name: Deploy private gymsens Lab Space
+on:
+  workflow_dispatch:
+    inputs:
+      space_id:
+        description: "Your Hugging Face namespace/gymsens-lab"
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install uploader
+        run: python -m pip install 'huggingface_hub>=0.35,<2'
+      - name: Verify deployable Space bundle
+        run: python scripts/deploy_space.py --dry-run
+      - name: Publish to a private Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ inputs.space_id }}
+        run: python scripts/deploy_space.py --space-id "$HF_SPACE_ID"
