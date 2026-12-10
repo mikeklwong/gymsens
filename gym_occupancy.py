@@ -510,7 +510,8 @@ def run_file(source, args, calibration, people_model, item_models):
         if 'history_f' in locals() and history_f:
             history_f.close()
         cap.release()
-        cv2.destroyAllWindows()
+        if args.show:
+            cv2.destroyAllWindows()
 
 
 def run_live(source, args, calibration, people_model, item_models):
@@ -574,7 +575,8 @@ def run_live(source, args, calibration, people_model, item_models):
         atomic_write_json(args.status, status_payload(
             calibration, runtimes, w, h, validated, False, reason="tracker_stopped",
             key_detector_configured=args.key_detector_configured))
-        cv2.destroyAllWindows()
+        if args.show:
+            cv2.destroyAllWindows()
 
 
 def main(argv=None):
