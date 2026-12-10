@@ -2,7 +2,7 @@
 title: gymsens Lab
 emoji: 🏋️
 colorFrom: blue
-colorTo: slate
+colorTo: gray
 sdk: gradio
 app_file: app.py
 pinned: false
