@@ -67,7 +67,11 @@ def _read_status(path: Path, stale_seconds: float):
         if updated.tzinfo is None:
             raise ValueError("Missing timezone")
         age = (datetime.now(timezone.utc) - updated).total_seconds()
-        stale = age > stale_seconds or age < -30 or not data.get("camera_online", False)
+        # Recorded-video replay must never be presented as live availability.
+        # Unknown or missing mode also fails closed (legacy snapshots are not trusted).
+        stale = (age > stale_seconds or age < -30
+                 or data.get("mode") != "live"
+                 or not data.get("camera_online", False))
         return data, stale
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         raise HTTPException(status_code=503, detail="Invalid tracker snapshot") from exc
