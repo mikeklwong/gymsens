@@ -60,7 +60,7 @@ def test_api_tenant_isolation_staleness_and_feedback(tmp_path):
     gymdir = tmp_path / "gym_1"
     gymdir.mkdir()
     (gymdir / "status.json").write_text(json.dumps({
-        "updated_at": now, "camera_online": True,
+        "updated_at": now, "camera_online": True, "mode": "live",
         "stations": {"bench_1": {"name": "Bench 1", "state": "free", "confidence": None,
                                   "detected_belonging_classes": ["bottle"]}}
     }))
@@ -88,7 +88,7 @@ def test_api_tenant_isolation_staleness_and_feedback(tmp_path):
     assert r.json()["learning_status"] == "recorded_for_future_training"
     assert client.post("/v1/gyms/gym_1/feedback", json=feedback, headers={"X-API-Key": staff}).status_code == 409
     old = (datetime.now(timezone.utc) - timedelta(minutes=2)).isoformat()
-    (gymdir / "status.json").write_text(json.dumps({"updated_at": old, "camera_online": True,
+    (gymdir / "status.json").write_text(json.dumps({"updated_at": old, "camera_online": True, "mode": "live",
         "stations": {"bench_1": {"name": "Bench 1", "state": "free"}}}))
     res = client.get(p, headers={"X-API-Key": read}).json()
     assert res["stale"] is True
