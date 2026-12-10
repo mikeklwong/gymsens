@@ -2,7 +2,7 @@
 
 **Privacy-focused camera-based availability for gym equipment.** A gym-goer wants to know *can I use this rack or bench now?*, not simply whether a person appears in its video region.
 
-> **Status: research/pilot prototype.** Verified-feedback learning pipeline and tenant-isolated REST API implemented; **not field validated**. Never advertise occupied equipment as definitely free when camera evidence is insufficient. This repo does **not** integrate directly with the proprietary Crunch Fitness app; such integration requires authorization and access to a supported partner/developer surface.
+> **Status: research/pilot prototype; see [TESTING.md](TESTING.md) for testing and acceptance criteria.** Verified-feedback learning pipeline and tenant-isolated REST API implemented; **not field validated**. Never advertise occupied equipment as definitely free when camera evidence is insufficient. This repo does **not** integrate directly with the proprietary Crunch Fitness app; such integration requires authorization and access to a supported partner/developer surface.
 
 ## What gymsens does
 
@@ -122,7 +122,7 @@ Browse `http://127.0.0.1:8000/docs` or `http://127.0.0.1:8000/openapi.json` for 
 }
 ```
 
-The timestamp, observation ID, and availability are illustrative. The real API returns **`unknown`** if the camera is offline or its snapshot is older than `GYMSENS_API_STALE_SECONDS` (default 12 seconds), even if the last file claimed `free`.
+The timestamp, observation ID, and availability are illustrative. The real API returns **`unknown`** if the camera is offline, the snapshot is older than `GYMSENS_API_STALE_SECONDS` (default 12 seconds), or the source is a prerecorded video, even if the last file claimed `free`.
 
 API endpoints:
 
@@ -178,6 +178,8 @@ The deterministic and learned status stream is exported by `--history-csv` in fi
 
 ```bash
 python evaluate.py --predictions predictions.csv --truth example_ground_truth.csv
+# Optional: strict per-station acceptance gates (requires sufficient ground truth)
+python evaluate.py --predictions predictions.csv --truth example_ground_truth.csv --max-false-free-rate 0.02 --min-samples 30
 python -m pytest -q
 ```
 
@@ -223,4 +225,4 @@ The API container intentionally contains **no YOLO or camera access**. Run the c
 | `compose.yaml`, `Dockerfile.*` | API and optional background training infrastructure |
 | `tests/` | Unit and API tests with synthetic evidence |
 
-**Release readiness:** 28+ synthetic tests passed locally, not real footage/device performance tests. A pilot must verify true equipment availability, belonging detection recall, license/privacy compliance, stream codec support, and the model's calibration/generalization across unseen days before users rely on it.
+**Release readiness:** automated synthetic/interface tests pass locally; see [TESTING.md](TESTING.md). GitHub CI status must be confirmed separately, and no real-footage/device performance tests have been conducted. A pilot must verify true equipment availability, belonging detection recall, license/privacy compliance, stream codec support, and the model's calibration/generalization across unseen days before users rely on it.
