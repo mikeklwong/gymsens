@@ -1,0 +1,31 @@
+name: Publish gymsens Lab to Hugging Face (one-time)
+on:
+  push:
+    paths:
+      - ".github/workflows/publish-hf-once.yml"
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check Hugging Face authorization
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN is not configured. Set it under GitHub Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+      - name: Install deployment client
+        run: python -m pip install "huggingface_hub>=0.35,<2"
+      - name: Validate Space release
+        run: python scripts/deploy_space.py --dry-run
+      - name: Publish private gymsens Lab
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/deploy_space.py --space-id mikeklwong/gymsens-lab
